@@ -1,0 +1,17 @@
+# Runtime artifacts and downloaded archives
+*.jar
+*.zip
+*.apk
+*.xapk
+*.log
+*.class
+
+# Local data and caches
+resources/
+data/
+cache/
+mongodb-data/
+patch_out/
+config.json
+.DS_Store
+Thumbs.db
