@@ -1,8 +1,17 @@
 # Genshin Impact 7.2.0 Standalone Local Server for Android
 
-One-command installer and runtime toolkit for running a fully standalone **Genshin Impact 7.2.0** private server (**AstaPS**) directly on a rooted ARM64 Android phone using **Termux**, **Ubuntu proot**, **MongoDB 7.0**, and **LSPosed (AnimeGamesProxy)**.
+One-command installer and runtime toolkit for running a fully standalone **Genshin Impact 7.2.0** private server (**AstaPS**) directly on an ARM64 Android phone using **Termux**, **Ubuntu proot**, **MongoDB 7.0**, and **AnimeGamesProxy**.
 
-No PC is required after installation. Everything runs locally on `127.0.0.1`, isolated strictly to the Global client package (`com.miHoYo.GenshinImpact`) so regional or official accounts installed side-by-side (such as `com.miHoYo.GenshinImpact.vn`) remain completely untouched.
+Supports both **Rooted** (KernelSU / Magisk + LSPosed) and **Non-Rooted** (LSPatch + Per-App VpnService) devices. No PC is required after setup. Everything runs locally on `127.0.0.1`, isolated strictly to the Global client package (`com.miHoYo.GenshinImpact`) so regional or official clients installed side-by-side (such as `com.miHoYo.GenshinImpact.vn`) remain completely untouched.
+
+---
+
+## Choose Your Setup Guide
+
+| Method | Client Hooking | Port `8088` Redirect | Guide |
+|---|---|---|---|
+| **Root (Recommended)** | LSPosed (original signed APK) | Automatic UID-scoped `iptables` | [docs/ROOT.md](docs/ROOT.md) |
+| **No-Root** | AntiSplit-M + LSPatch (Portable) | Per-App `VpnService` (`sing-box`) | [docs/NO_ROOT.md](docs/NO_ROOT.md) |
 
 ---
 
@@ -10,13 +19,16 @@ No PC is required after installation. Everything runs locally on `127.0.0.1`, is
 
 ```text
 +-------------------------------------------------------------------+
-| Android (arm64-v8a, Rooted with KernelSU / Magisk + LSPosed)      |
+| Android (arm64-v8a)                                               |
 |                                                                   |
 |  Genshin Impact Global 7.2.0 (com.miHoYo.GenshinImpact)           |
-|    |-- LSPosed: AnimeGamesProxy v4.6 (HTTP/RSA/SSL hooks)         |
-|    |-- iptables NAT OUTPUT (UID-scoped tcp:8088 -> 127.0.0.1:8088)|
+|    |-- Hook:     LSPosed (Root) or LSPatch (No-Root)              |
+|    |             with AnimeGamesProxy v4.6 (HTTP/RSA/SSL)         |
+|    |-- Redirect: UID-scoped iptables (Root) or                    |
+|    |             Per-App sing-box TUN (No-Root)                   |
+|    |             tcp:8088 -> 127.0.0.1:8088                       |
 |    v                                                              |
-|  Termux (com.termux)                                              |
+|  Termux (com.termux, no root required for server stack)           |
 |    |-- tmux: genshin        -> OpenJDK 21 + AstaPS 7.2.x          |
 |    |      |-- HTTP Dispatch : 127.0.0.1:8088                      |
 |    |      |-- KCP Game UDP  : 127.0.0.1:22101                     |
@@ -28,39 +40,15 @@ No PC is required after installation. Everything runs locally on `127.0.0.1`, is
 
 ---
 
-## Included Fixes and Patches
+## Quick Server Install (Termux)
 
-Running Grasscutter/AstaPS standalone on modern Android (Android 14-16) hits several platform and protocol edge cases. This repository automates fixes for all of them:
-
-1. **MongoDB 7.0 pinned over 8.0 on Android ARM64:** MongoDB 8.0 uses `tcmalloc-google`, which aborts on Android's 39-bit ARM64 virtual address space (`MmapAligned() failed`). The installer pins `mongodb-org-server` 7.0 (`jammy/mongodb-org/7.0`), which runs cleanly in proot.
-2. **UID-scoped `iptables` combo-token redirect:** `AnimeGamesProxy v4.6` rewrites the destination port of `/combo/granter/login/v2/login` to `8088` without rewriting the resolved CloudFront IP, causing a post-login timeout. `start-genshin.sh` dynamically resolves the UID of `com.miHoYo.GenshinImpact` and redirects only that UID's outbound TCP port `8088` traffic to `127.0.0.1:8088`. `stop-genshin.sh` removes the rule cleanly.
-3. **KCP-safe inventory chunking (`PacketPlayerStoreNotify.java`):** `kcp-highway` drops any single message exceeding 255 segments (`349,860` bytes / ~341 KB). Unpatched `PacketPlayerStoreNotify` serializes the entire bag into one packet, breaking login when an account holds thousands of artifacts. Our classpath override caps the initial store packet at `200 KB` (prioritizing equipped items and non-relics) and streams overflow items in `<= 160 KB` `StoreItemChangeNotify` batches.
-4. **Statue of the Seven interaction preservation:** AstaPS's bundled `quests/main_quest_ids.txt` includes hidden quest `303`, which controls Statue of the Seven interactions worldwide. Running `/quest forcefinish all` would disable all Statues. The installer strips `303` from the classpath-overridden quest list and includes `fix-statue.sh` to repair existing saves.
-5. **Android Phantom Process Killer mitigation:** Automatically disables Android 12+ phantom process killing during install when root is available so Android does not terminate `mongod` or `java` in the background.
-
----
-
-## Requirements
-
-- **Device:** Android `arm64-v8a` (`aarch64`), recommended 12 GB+ RAM (client uses ~3.2 GB, server + MongoDB ~1.5 GB)
-- **Root:** KernelSU or Magisk (grant root permission to Termux)
-- **Xposed:** LSPosed active
-- **Apps:**
-  - [Termux](https://github.com/termux/termux-app/releases) (GitHub or F-Droid build; do not use the deprecated Play Store build)
-  - [AnimeGamesProxy v4.6](https://github.com/Xuoos/AnimeGamesProxy/releases/latest)
-  - Genshin Impact Global `7.2.0` (`com.miHoYo.GenshinImpact`, `arm64-v8a`)
-
----
-
-## Quick Install
-
-Open **Termux** on your Android device and run:
+Run this in **Termux** (works on both Root and No-Root devices):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/KhanhNguyen9872/genshin-android-local-server/main/install.sh | bash
 ```
 
-Or clone manually and run:
+Or clone manually:
 
 ```bash
 pkg install -y git
@@ -68,6 +56,8 @@ git clone https://github.com/KhanhNguyen9872/genshin-android-local-server.git
 cd genshin-android-local-server
 bash install.sh
 ```
+
+After `install.sh` finishes, follow either the **[Root Setup Guide](docs/ROOT.md)** or the **[No-Root Setup Guide](docs/NO_ROOT.md)** to configure the game client.
 
 ### Offline / Pre-Downloaded Overrides
 
@@ -81,25 +71,15 @@ bash install.sh
 
 ---
 
-## Client Configuration (LSPosed + AnimeGamesProxy)
+## Included Fixes and Patches
 
-1. Open **LSPosed Manager** -> **Modules** -> **AnimeGamesProxy**.
-2. Enable the module and select **only** `com.miHoYo.GenshinImpact`. Do not select regional or official packages you want to keep unmodified.
-3. Start the server in Termux:
-   ```bash
-   ~/start-genshin.sh
-   ```
-4. Launch **Genshin Impact Global**, tap the **AnimeGamesProxy** floating menu, and set:
+Running Grasscutter/AstaPS standalone on modern Android (Android 14-16) hits several platform and protocol edge cases. This repository automates fixes for all of them:
 
-| Setting | Value |
-|---|---|
-| Server URL | `http://127.0.0.1:8088` |
-| Proxy Enabled | `ON` |
-| RSA Patch | `ON` |
-| Bypass SSL Certificate Verify | `ON` |
-| Fix Connection Timeout | `ON` |
-
-5. Restart the game if prompted, then sign in with any username and password. Accounts are created automatically with full GM permissions (`["*"]`).
+1. **MongoDB 7.0 pinned over 8.0 on Android ARM64:** MongoDB 8.0 uses `tcmalloc-google`, which aborts on Android's 39-bit ARM64 virtual address space (`MmapAligned() failed`). The installer pins `mongodb-org-server` 7.0 (`jammy/mongodb-org/7.0`), which runs cleanly in proot.
+2. **Combo-token port `8088` redirect:** `AnimeGamesProxy v4.6` rewrites the destination port of `/combo/granter/login/v2/login` to `8088` without rewriting the resolved CloudFront IP, causing a post-login timeout. On rooted phones, `start-genshin.sh` applies a UID-scoped `iptables` rule automatically; on non-rooted phones, [config/sing-box-noroot.json](config/sing-box-noroot.json) handles the same redirect via Android's Per-App `VpnService`.
+3. **KCP-safe inventory chunking ([PacketPlayerStoreNotify.java](patches/emu/grasscutter/server/packet/send/PacketPlayerStoreNotify.java)):** `kcp-highway` drops any single message exceeding 255 segments (`349,860` bytes / ~341 KB). Unpatched `PacketPlayerStoreNotify` serializes the entire bag into one packet, breaking login when an account holds thousands of artifacts. Our classpath override caps the initial store packet at `200 KB` (prioritizing equipped items and non-relics) and streams overflow items in `<= 160 KB` `StoreItemChangeNotify` batches.
+4. **Statue of the Seven interaction preservation:** AstaPS's bundled `quests/main_quest_ids.txt` includes hidden quest `303`, which controls Statue of the Seven interactions worldwide. Running `/quest forcefinish all` would disable all Statues. The installer strips `303` from the classpath-overridden quest list and includes `fix-statue.sh` to repair existing saves.
+5. **Android Phantom Process Killer mitigation:** Automatically disables Android 12+ phantom process killing during install when root is available, with non-root instructions in [docs/NO_ROOT.md](docs/NO_ROOT.md).
 
 ---
 
@@ -107,7 +87,7 @@ bash install.sh
 
 | Script | Description |
 |---|---|
-| `~/start-genshin.sh` | Applies UID-scoped iptables rule, starts MongoDB 7.0, and launches AstaPS (`-Xmx2048m`) |
+| `~/start-genshin.sh` | Applies UID-scoped iptables rule (if rooted), starts MongoDB 7.0, and launches AstaPS (`-Xmx2048m`) |
 | `~/stop-genshin.sh` | Sends `stop` to flush saves, stops AstaPS and MongoDB, removes iptables rule |
 | `~/status-genshin.sh` | Prints port, tmux session, and iptables status |
 | `~/give-artifacts.sh [count] [uid]` | Grants `count` standard 5-star 4-substat Lv.0 artifacts per slot across all 47 sets plus EXP bottles |
@@ -115,8 +95,6 @@ bash install.sh
 | `~/clean-trial-relics.sh [uid]` | Deletes inflated 2.5x Trial 5-star relics (`appendPropDepotId != 501`) left over from `/give all` |
 
 ### Server Console
-
-Attach to the live AstaPS console in Termux:
 
 ```bash
 tmux attach -t genshin
@@ -136,6 +114,8 @@ Detach without stopping the server: press `Ctrl+B`, then `D`.
 
 ## Documentation
 
+- [docs/ROOT.md](docs/ROOT.md) - Rooted device setup guide (KernelSU / Magisk + LSPosed + optional regional data reuse)
+- [docs/NO_ROOT.md](docs/NO_ROOT.md) - Non-rooted device setup guide (AntiSplit-M + LSPatch + sing-box Per-App VPN)
 - [docs/COMMANDS.md](docs/COMMANDS.md) - Verified AstaPS 7.2.x command reference (including the required `=` flag syntax for `/give`)
 - [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) - Common issues, backup/restore, and diagnostics
 
@@ -157,7 +137,7 @@ Always run `~/stop-genshin.sh` before copying or restoring `mongodb-data` to avo
 
 - Server emulator: [MeChen618/AstaPS](https://github.com/MeChen618/AstaPS) (Grasscutter fork)
 - Game resources: [MeChen618/AstaPS-Resource](https://github.com/MeChen618/AstaPS-Resource)
-- Android LSPosed proxy: [Xuoos/AnimeGamesProxy](https://github.com/Xuoos/AnimeGamesProxy)
+- Android proxy module: [Xuoos/AnimeGamesProxy](https://github.com/Xuoos/AnimeGamesProxy)
 
 ---
 

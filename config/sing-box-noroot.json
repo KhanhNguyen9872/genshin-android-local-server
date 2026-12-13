@@ -1,0 +1,47 @@
+{
+  "log": {
+    "level": "warn",
+    "timestamp": true
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "address": [
+        "172.19.0.1/30"
+      ],
+      "mtu": 1400,
+      "auto_route": true,
+      "strict_route": false,
+      "stack": "system",
+      "include_package": [
+        "com.miHoYo.GenshinImpact"
+      ]
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "direct",
+      "tag": "local-dispatch",
+      "override_address": "127.0.0.1",
+      "override_port": 8088
+    },
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "network": "tcp",
+        "port": [
+          8088
+        ],
+        "outbound": "local-dispatch"
+      }
+    ],
+    "final": "direct",
+    "auto_detect_interface": true
+  }
+}
