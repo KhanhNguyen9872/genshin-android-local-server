@@ -1,8 +1,8 @@
-# Genshin Impact 7.2.0 Standalone Local Server for Android
+# Genshin Impact Standalone Local Server for Android
 
-One-command installer and runtime toolkit for running a fully standalone **Genshin Impact 7.2.0** private server (**AstaPS**) directly on an ARM64 Android phone using **Termux**, **Ubuntu proot**, **MongoDB 7.0**, and **AnimeGamesProxy**.
+One-command installer and runtime toolkit for running a fully standalone **Genshin Impact** private server (**AstaPS** / Grasscutter-based) directly on an ARM64 Android phone using **Termux**, **Ubuntu proot**, **MongoDB 7.0**, and **AnimeGamesProxy**.
 
-Supports both **Rooted** (KernelSU / Magisk + LSPosed) and **Non-Rooted** (LSPatch + Per-App VpnService) devices. No PC is required after setup. Everything runs locally on `127.0.0.1`, isolated strictly to the Global client package (`com.miHoYo.GenshinImpact`) so regional or official clients installed side-by-side (such as `com.miHoYo.GenshinImpact.vn`) remain completely untouched.
+Version-agnostic: works with the latest **AstaPS** release and any compatible Grasscutter fork/version as long as your client APK matches the server and resource pack version. Supports both **Rooted** (KernelSU / Magisk + LSPosed) and **Non-Rooted** (LSPatch + Per-App VpnService) devices. No PC is required after setup. Everything runs locally on `127.0.0.1`, isolated strictly to the Global client package (`com.miHoYo.GenshinImpact`) so regional or official clients installed side-by-side (such as `com.miHoYo.GenshinImpact.vn`) remain completely untouched.
 
 ---
 
@@ -21,15 +21,15 @@ Supports both **Rooted** (KernelSU / Magisk + LSPosed) and **Non-Rooted** (LSPat
 +-------------------------------------------------------------------+
 | Android (arm64-v8a)                                               |
 |                                                                   |
-|  Genshin Impact Global 7.2.0 (com.miHoYo.GenshinImpact)           |
+|  Genshin Impact Global (com.miHoYo.GenshinImpact)                 |
 |    |-- Hook:     LSPosed (Root) or LSPatch (No-Root)              |
-|    |             with AnimeGamesProxy v4.6 (HTTP/RSA/SSL)         |
+|    |             with AnimeGamesProxy (HTTP/RSA/SSL)              |
 |    |-- Redirect: UID-scoped iptables (Root) or                    |
 |    |             Per-App sing-box TUN (No-Root)                   |
 |    |             tcp:8088 -> 127.0.0.1:8088                       |
 |    v                                                              |
 |  Termux (com.termux, no root required for server stack)           |
-|    |-- tmux: genshin        -> OpenJDK 21 + AstaPS 7.2.x          |
+|    |-- tmux: genshin        -> OpenJDK 21 + AstaPS / Grasscutter  |
 |    |      |-- HTTP Dispatch : 127.0.0.1:8088                      |
 |    |      |-- KCP Game UDP  : 127.0.0.1:22101                     |
 |    |      +-- Classpath overrides (~/astaps/patch_out)            |
@@ -59,13 +59,21 @@ bash install.sh
 
 After `install.sh` finishes, follow either the **[Root Setup Guide](docs/ROOT.md)** or the **[No-Root Setup Guide](docs/NO_ROOT.md)** to configure the game client.
 
-### Offline / Pre-Downloaded Overrides
+### Custom Version / Offline Overrides
 
-If you already downloaded `grasscutter.jar` or `AstaPS-Resource.zip`, pass them via environment variables to skip re-downloading:
+By default, `install.sh` fetches the latest `MeChen618/AstaPS` release and matching `AstaPS-Resource` archive. To install a specific server version, a different Grasscutter fork, or pre-downloaded local files, pass overrides via environment variables:
 
 ```bash
 ASTAPS_JAR=/sdcard/Download/grasscutter.jar \
-ASTAPS_RES_ZIP=/sdcard/Download/AstaPS-Resource.zip \
+ASTAPS_RES_ZIP=/sdcard/Download/Resources.zip \
+bash install.sh
+```
+
+Or point to custom download URLs:
+
+```bash
+ASTAPS_JAR_URL=https://example.com/grasscutter.jar \
+ASTAPS_RES_URL=https://example.com/Resources.zip \
 bash install.sh
 ```
 
@@ -90,7 +98,7 @@ Running Grasscutter/AstaPS standalone on modern Android (Android 14-16) hits sev
 | `~/start-genshin.sh` | Applies UID-scoped iptables rule (if rooted), starts MongoDB 7.0, and launches AstaPS (`-Xmx2048m`) |
 | `~/stop-genshin.sh` | Sends `stop` to flush saves, stops AstaPS and MongoDB, removes iptables rule |
 | `~/status-genshin.sh` | Prints port, tmux session, and iptables status |
-| `~/give-artifacts.sh [count] [uid]` | Grants `count` standard 5-star 4-substat Lv.0 artifacts per slot across all 47 sets plus EXP bottles |
+| `~/give-artifacts.sh [count] [uid]` | Dynamically discovers all standard 5-star 4-substat sets from installed resources and grants `count` Lv.0 pieces per slot plus EXP bottles |
 | `~/fix-statue.sh [uid]` | Removes quest `303` from `forcedFinishedQuests` in MongoDB to restore Statue of the Seven interactions |
 | `~/clean-trial-relics.sh [uid]` | Deletes inflated 2.5x Trial 5-star relics (`appendPropDepotId != 501`) left over from `/give all` |
 
@@ -116,7 +124,7 @@ Detach without stopping the server: press `Ctrl+B`, then `D`.
 
 - [docs/ROOT.md](docs/ROOT.md) - Rooted device setup guide (KernelSU / Magisk + LSPosed + optional regional data reuse)
 - [docs/NO_ROOT.md](docs/NO_ROOT.md) - Non-rooted device setup guide (AntiSplit-M + LSPatch + sing-box Per-App VPN)
-- [docs/COMMANDS.md](docs/COMMANDS.md) - Verified AstaPS 7.2.x command reference (including the required `=` flag syntax for `/give`)
+- [docs/COMMANDS.md](docs/COMMANDS.md) - Verified AstaPS command reference (including the required `=` flag syntax for `/give`)
 - [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) - Common issues, backup/restore, and diagnostics
 
 ---

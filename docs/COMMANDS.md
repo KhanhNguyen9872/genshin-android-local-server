@@ -1,6 +1,6 @@
-# AstaPS 7.2.x Command Reference
+# AstaPS Command Reference
 
-All commands below were verified directly against AstaPS `7.2.187`.
+Commands below follow AstaPS's picocli command syntax (verified on recent AstaPS builds). Older Grasscutter forks may use positional arguments instead of `--flag=value`.
 
 Commands can be run in two ways:
 1. **In-game chat:** Open the Friends list and message the `Server` bot with a leading `/` (for example, `/unlock all`).

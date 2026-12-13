@@ -1,6 +1,6 @@
 # Non-Rooted Device Setup Guide (LSPatch + Local Per-App VPN)
 
-This guide covers running the standalone Genshin Impact `7.2.0` local server on an unrooted `arm64-v8a` Android device.
+This guide covers running the standalone Genshin Impact local server on an unrooted `arm64-v8a` Android device.
 
 The entire server stack (**Termux + Ubuntu proot + MongoDB 7.0 + OpenJDK 21 + AstaPS**) already runs 100% without root. On a non-rooted phone, root-only components are replaced as follows:
 
@@ -21,7 +21,7 @@ The entire server stack (**Termux + Ubuntu proot + MongoDB 7.0 + OpenJDK 21 + As
 - **LSPatch (JingMatrix fork)** (to embed AnimeGamesProxy into the APK)
 - **AnimeGamesProxy v4.6** APK ([releases](https://github.com/Xuoos/AnimeGamesProxy/releases/latest))
 - **sing-box for Android (SFA)** (or another `VpnService` client supporting per-app routing and port redirection)
-- **Genshin Impact Global `7.2.0`** (`com.miHoYo.GenshinImpact`, `arm64-v8a`)
+- **Genshin Impact Global** (`com.miHoYo.GenshinImpact`, `arm64-v8a`, matching your installed AstaPS/Grasscutter server version)
 
 ---
 
@@ -58,7 +58,7 @@ Because the device is not rooted, `install.sh` will print `[WARN] su not availab
 ## Step 3: Patch Genshin Impact Global APK with LSPatch
 
 1. Install **AnimeGamesProxy v4.6** on your phone (so LSPatch can select it as a module).
-2. Obtain the Genshin Impact Global `7.2.0` (`arm64-v8a`) package. If it is distributed as an `.xapk` or split APK bundle, open **AntiSplit-M** and merge it into a single standalone `.apk`.
+2. Obtain the Genshin Impact Global (`arm64-v8a`) package matching your server version. If it is distributed as an `.xapk` or split APK bundle, open **AntiSplit-M** and merge it into a single standalone `.apk`.
 3. Open **LSPatch (JingMatrix)**:
    - Go to **Manage** -> tap `+` -> select the merged Genshin Impact `.apk`.
    - Choose **Local (Portable)** patch mode.

@@ -1,6 +1,6 @@
 # Rooted Device Setup Guide (KernelSU / Magisk + LSPosed)
 
-This guide covers running the standalone Genshin Impact `7.2.0` local server on a rooted `arm64-v8a` Android device using **LSPosed** and automatic UID-scoped `iptables` redirection.
+This guide covers running the standalone Genshin Impact local server on a rooted `arm64-v8a` Android device using **LSPosed** and automatic UID-scoped `iptables` redirection.
 
 The Root method keeps the original signed client APK untouched, requires no VPN slot, and allows side-by-side installation alongside regional official clients (such as `com.miHoYo.GenshinImpact.vn`) with zero interference.
 
@@ -12,7 +12,7 @@ The Root method keeps the original signed client APK untouched, requires no VPN 
 - **LSPosed** installed and active
 - **Termux** (GitHub or F-Droid build) with root permission granted in KernelSU or Magisk
 - **AnimeGamesProxy v4.6** APK ([releases](https://github.com/Xuoos/AnimeGamesProxy/releases/latest))
-- **Genshin Impact Global `7.2.0`** (`com.miHoYo.GenshinImpact`, `arm64-v8a`)
+- **Genshin Impact Global** (`com.miHoYo.GenshinImpact`, `arm64-v8a`, matching your installed AstaPS/Grasscutter server version)
 
 ---
 
@@ -28,7 +28,7 @@ During installation, `install.sh` will automatically:
 1. Install `openjdk-21`, `proot-distro`, `tmux`, `unzip`, `curl`, and `git`.
 2. Disable Android's Phantom Process Killer via `su`.
 3. Provision Ubuntu proot with **MongoDB 7.0** (`jammy/mongodb-org/7.0`).
-4. Download AstaPS `grasscutter.jar` and 7.2.0 resources.
+4. Download the latest AstaPS `grasscutter.jar` and matching game resources (or use your custom version via `ASTAPS_JAR` / `ASTAPS_RES_ZIP`).
 5. Compile the KCP inventory chunking patch (`PacketPlayerStoreNotify.java`) and strip quest `303` from `quests/main_quest_ids.txt`.
 6. Deploy `~/start-genshin.sh`, `~/stop-genshin.sh`, and utility scripts.
 
@@ -38,7 +38,7 @@ Set Termux battery usage to **Unrestricted** in Android Settings so background p
 
 ## Step 2: Configure LSPosed (Strict Package Isolation)
 
-1. Install **AnimeGamesProxy v4.6** and **Genshin Impact Global `7.2.0`**.
+1. Install **AnimeGamesProxy** and **Genshin Impact Global** (matching your server version).
 2. Open **LSPosed Manager** -> **Modules** -> **AnimeGamesProxy**.
 3. Enable the module and check **only** `com.miHoYo.GenshinImpact`.
 4. Do **not** check any regional/official client (for example, `com.miHoYo.GenshinImpact.vn`).
@@ -53,10 +53,10 @@ Choose one of two options:
 ### Option A: Download Normally
 Launch Genshin Impact Global with **Proxy Enabled = OFF** in AnimeGamesProxy, allow it to download the ~62 GB game resources, then close the game and proceed to Step 4.
 
-### Option B: Reuse Clean Resources from an Existing 7.2.0 Regional Client (Optional)
-If you already have a matching `7.2.0` regional client (for example, `com.miHoYo.GenshinImpact.vn`) installed on the same device, you can copy only the read-only resource folders without touching your regional account or SDK data.
+### Option B: Reuse Clean Resources from an Existing Regional Client of the Same Version (Optional)
+If you already have a regional client on the **exact same game version** (for example, `com.miHoYo.GenshinImpact.vn`) installed on the same device, you can copy only the read-only resource folders without touching your regional account or SDK data.
 
-Verify both clients are on exact version `7.2.0` first, then run via root shell:
+Verify both clients share the exact same version number first, then run via root shell:
 
 ```bash
 SRC="/data/media/0/Android/data/com.miHoYo.GenshinImpact.vn/files"

@@ -1,14 +1,14 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -euo pipefail
 
-# Standalone installer for Genshin Impact 7.2.0 Local Server on Android (Termux).
-# Stack: Termux OpenJDK 21 + Ubuntu proot + MongoDB 7.0 + AstaPS + KCP & Quest patches.
+# Standalone installer for Genshin Impact Local Server on Android (Termux).
+# Stack: Termux OpenJDK 21 + Ubuntu proot + MongoDB 7.0 + AstaPS / Grasscutter.
 
 REPO_URL="${REPO_URL:-https://github.com/KhanhNguyen9872/genshin-android-local-server.git}"
 REPO_DIR="${REPO_DIR:-$HOME/genshin-android-local-server}"
 SERVER_DIR="${SERVER_DIR:-$HOME/astaps}"
 ASTAPS_API="${ASTAPS_API:-https://api.github.com/repos/MeChen618/AstaPS/releases/latest}"
-ASTAPS_FALLBACK_JAR="https://github.com/MeChen618/AstaPS/releases/download/7.2.187/grasscutter.jar"
+ASTAPS_JAR_URL="${ASTAPS_JAR_URL:-}"
 ASTAPS_RES_URL="${ASTAPS_RES_URL:-https://github.com/MeChen618/AstaPS-Resource/archive/refs/heads/main.zip}"
 
 log()  { printf "[INFO] %s\n" "$*"; }
@@ -100,8 +100,14 @@ if [ -n "${ASTAPS_JAR:-}" ] && [ -f "$ASTAPS_JAR" ]; then
   cp "$ASTAPS_JAR" "$SERVER_DIR/grasscutter.jar"
   ok "Copied local grasscutter.jar from $ASTAPS_JAR."
 elif [ ! -f "$SERVER_DIR/grasscutter.jar" ] || [ "${FORCE_UPDATE:-0}" = "1" ]; then
-  JAR_URL="$(curl -fsSL "$ASTAPS_API" 2>/dev/null | grep -oE 'https://[^"]+grasscutter\.jar' | head -n 1 || true)"
-  JAR_URL="${JAR_URL:-$ASTAPS_FALLBACK_JAR}"
+  if [ -n "$ASTAPS_JAR_URL" ]; then
+    JAR_URL="$ASTAPS_JAR_URL"
+  else
+    JAR_URL="$(curl -fsSL "$ASTAPS_API" 2>/dev/null | grep -oE 'https://[^"]+\.jar' | head -n 1 || true)"
+  fi
+  if [ -z "$JAR_URL" ]; then
+    die "Could not resolve latest server JAR URL from $ASTAPS_API. Provide ASTAPS_JAR or ASTAPS_JAR_URL."
+  fi
   log "Downloading $JAR_URL..."
   curl -fL --retry 3 -o "$SERVER_DIR/grasscutter.jar.tmp" "$JAR_URL"
   mv "$SERVER_DIR/grasscutter.jar.tmp" "$SERVER_DIR/grasscutter.jar"
@@ -110,7 +116,7 @@ else
   ok "grasscutter.jar already present (set FORCE_UPDATE=1 to re-download)."
 fi
 
-log "Step 5/7: Installing AstaPS 7.2.0 resources (~500 MB download)..."
+log "Step 5/7: Installing game server resources (~500 MB download)..."
 if [ ! -d "$SERVER_DIR/resources/ExcelBinOutput" ] || [ "${FORCE_UPDATE:-0}" = "1" ]; then
   RES_ZIP="$SERVER_DIR/AstaPS-Resource.zip"
   if [ -n "${ASTAPS_RES_ZIP:-}" ] && [ -f "$ASTAPS_RES_ZIP" ]; then
@@ -131,10 +137,14 @@ else
   ok "Resources already present at $SERVER_DIR/resources."
 fi
 
-log "Step 6/7: Building runtime patches (KCP inventory chunking + Statue quest 303 fix)..."
-javac -cp "$SERVER_DIR/grasscutter.jar" \
+log "Step 6/7: Building optional runtime patches (KCP inventory chunking + Statue quest 303 fix)..."
+if javac -cp "$SERVER_DIR/grasscutter.jar" \
   -d "$SERVER_DIR/patch_out" \
-  "$SCRIPT_DIR/patches/emu/grasscutter/server/packet/send/PacketPlayerStoreNotify.java"
+  "$SCRIPT_DIR/patches/emu/grasscutter/server/packet/send/PacketPlayerStoreNotify.java" 2>/dev/null; then
+  ok "Compiled KCP-safe PacketPlayerStoreNotify override."
+else
+  warn "Skipped PacketPlayerStoreNotify patch (server JAR version uses a different PacketPlayerStoreNotify signature)."
+fi
 
 (
   cd "$TMPDIR"
@@ -170,9 +180,10 @@ Installation Complete
 ========================================================================
 
 Next steps on your Android device:
-  1. Install Genshin Impact Global 7.2.0 (com.miHoYo.GenshinImpact).
-  2. Install AnimeGamesProxy v4.6 and enable it in LSPosed ONLY for
-     com.miHoYo.GenshinImpact.
+  1. Install Genshin Impact Global (com.miHoYo.GenshinImpact) matching
+     your installed server version.
+  2. Install AnimeGamesProxy and enable it ONLY for
+     com.miHoYo.GenshinImpact (LSPosed on Root, or LSPatch on No-Root).
   3. Grant root permission to Termux in KernelSU or Magisk (required
      for the UID-scoped iptables redirect rule).
   4. Start the local server in Termux:
