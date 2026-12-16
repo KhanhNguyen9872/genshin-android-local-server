@@ -7,6 +7,7 @@ import emu.grasscutter.game.inventory.ItemType;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.systems.ArtifactTransmuterSystem;
 import emu.grasscutter.net.packet.BasePacket;
+import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.proto.ItemOuterClass.Item;
 import emu.grasscutter.net.proto.PlayerStoreNotifyOuterClass.PlayerStoreNotify;
 import emu.grasscutter.net.proto.StoreTypeOuterClass.StoreType;
@@ -29,7 +30,7 @@ public class PacketPlayerStoreNotify extends BasePacket {
     private static final int MAX_CHUNK_BYTES = 160_000;
 
     public PacketPlayerStoreNotify(Player player) {
-        super(20892);
+        super(PacketOpcodes.PlayerStoreNotify);
         this.buildHeader(2);
 
         PlayerStoreNotify.Builder store = PlayerStoreNotify.newBuilder()
