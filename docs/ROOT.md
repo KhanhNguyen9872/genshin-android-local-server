@@ -10,9 +10,11 @@ The Root method keeps the original signed client APK untouched, requires no VPN 
 
 - Rooted `arm64-v8a` Android device (KernelSU or Magisk)
 - **LSPosed** installed and active
-- **Termux** (GitHub or F-Droid build) with root permission granted in KernelSU or Magisk
-- **AnimeGamesProxy v4.6** APK ([releases](https://github.com/Xuoos/AnimeGamesProxy/releases/latest))
-- **Genshin Impact Global** (`com.miHoYo.GenshinImpact`, `arm64-v8a`, matching your installed AstaPS/Grasscutter server version)
+- **Termux** ([GitHub Releases](https://github.com/termux/termux-app/releases/latest) or F-Droid; do **not** use the deprecated Play Store build) with root permission granted in KernelSU or Magisk
+- **AnimeGamesProxy** APK ([releases](https://github.com/Xuoos/AnimeGamesProxy/releases/latest))
+- **Genshin Impact Global** (`com.miHoYo.GenshinImpact`, `arm64-v8a`) matching the installed AstaPS server version
+  - Check the latest supported game version at [MeChen618/AstaPS/releases](https://github.com/MeChen618/AstaPS/releases/latest) (for example, tag `7.3.188` requires client `7.3.0`).
+  - **Disable Play Store auto-update** for Genshin Impact Global so an official update does not break version matching before AstaPS updates.
 
 ---
 
@@ -117,3 +119,12 @@ Always stop the server cleanly before rebooting or closing Termux so MongoDB flu
 ```
 
 This sends `stop` to AstaPS, stops `mongod`, and removes the UID-scoped `iptables` rule.
+
+---
+
+## Upgrading to a Newer Game Version
+
+When a new AstaPS release drops:
+1. Run `~/upgrade-genshin.sh` in Termux (automatically backs up MongoDB, downloads the latest server JAR + resources, recompiles the KCP patch for the new opcode, and restarts).
+2. Update your `com.miHoYo.GenshinImpact` APK to the matching game version (and sync assets from your regional client if it is already on the same version).
+3. Verify `com.miHoYo.GenshinImpact` is still checked in LSPosed Manager before launching.

@@ -77,3 +77,34 @@ PlayerStoreNotify chunked uid=1 initial=... overflow=... in N batches
    adb shell "settings put global settings_enable_monitor_phantom_procs false"
    ```
 3. Always use `~/stop-genshin.sh` instead of force-stopping Termux to prevent MongoDB journal corruption.
+
+---
+
+## Termux `tmux` or `proot-distro` fails with `Permission denied` (`libutf8proc.so.3` or similar)
+
+**Symptom:** Running commands inside Termux or over Termux SSH fails with `Permission denied` when loading shared libraries or starting `proot-distro`.
+
+**Cause:** Files or symlinks inside `/data/data/com.termux/files/` were previously created or modified using `su` / `adb shell su`, which stamps them with `u:object_r:system_data_file` instead of Termux's `app_data_file` SELinux context.
+
+**Fix:** Read the correct SELinux context from `/data/data/com.termux/files/home` and restore it recursively via root shell:
+```bash
+su -c '
+  CTX=$(ls -Zd /data/data/com.termux/files/home | awk "{print \$1}")
+  UID_T=$(stat -c %u /data/data/com.termux/files/home)
+  chown -h -R "${UID_T}:${UID_T}" /data/data/com.termux/files
+  chcon -h -R "$CTX" /data/data/com.termux/files
+'
+```
+Going forward, always run Termux operations as the Termux app user (locally or over Termux `sshd` on port `8022`), never via `adb shell su`.
+
+---
+
+## Windows: Official Genshin Impact account logged out after a crash while playing locally
+
+**Symptom:** Windows crashed or rebooted while `play-local.ps1` was running, leaving the local Registry profile active.
+
+**Fix:** Close `GenshinImpact.exe` and run:
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\GenshinLocalServer\restore-official.ps1
+```
+This restores `HKCU\Software\miHoYo\Genshin Impact` from `profiles\official.reg` and resets the profile state to `official`.

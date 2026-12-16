@@ -1,17 +1,19 @@
-# Genshin Impact Standalone Local Server for Android
+# Genshin Impact Standalone Local Server (Android & Windows)
 
-One-command installer and runtime toolkit for running a fully standalone **Genshin Impact** private server (**AstaPS** / Grasscutter-based) directly on an ARM64 Android phone using **Termux**, **Ubuntu proot**, **MongoDB 7.0**, and **AnimeGamesProxy**.
+One-command installer and runtime toolkit for running a fully standalone **Genshin Impact** private server (**AstaPS** / Grasscutter-based) locally on **ARM64 Android** (Termux + Ubuntu proot + MongoDB 7.0) or **64-bit Windows** (portable JDK 21 + portable MongoDB 7.0, no Windows Services).
 
-Version-agnostic: works with the latest **AstaPS** release and any compatible Grasscutter fork/version as long as your client APK matches the server and resource pack version. Supports both **Rooted** (KernelSU / Magisk + LSPosed) and **Non-Rooted** (LSPatch + Per-App VpnService) devices. No PC is required after setup. Everything runs locally on `127.0.0.1`, isolated strictly to the Global client package (`com.miHoYo.GenshinImpact`) so regional or official clients installed side-by-side (such as `com.miHoYo.GenshinImpact.vn`) remain completely untouched.
+Version-agnostic: works with the latest **AstaPS** release and any compatible Grasscutter fork/version as long as your client matches the server and resource pack version. Everything runs locally on `127.0.0.1` and stays strictly isolated from official or regional accounts installed on the same device.
 
 ---
 
 ## Choose Your Setup Guide
 
-| Method | Client Hooking | Port `8088` Redirect | Guide |
+| Platform / Method | Client Patching / Hooking | Isolation & Redirect | Guide |
 |---|---|---|---|
-| **Root (Recommended)** | LSPosed (original signed APK) | Automatic UID-scoped `iptables` | [docs/ROOT.md](docs/ROOT.md) |
-| **No-Root** | AntiSplit-M + LSPatch (Portable) | Per-App `VpnService` (`sing-box`) | [docs/NO_ROOT.md](docs/NO_ROOT.md) |
+| **Android Root (Recommended)** | LSPosed + AnimeGamesProxy (original APK) | Automatic UID-scoped `iptables` | [docs/ROOT.md](docs/ROOT.md) |
+| **Android No-Root** | AntiSplit-M + LSPatch (Portable) | Per-App `VpnService` (`sing-box`) | [docs/NO_ROOT.md](docs/NO_ROOT.md) |
+| **Windows PC (x64)** | `hk4e-patch-universal` (`Astrolabe.dll`) | Separate game copy + auto Registry swap | [docs/WINDOWS.md](docs/WINDOWS.md) |
+| **AI Agent Auto-Setup** | Automated setup / upgrade via AI assistant | Full safety runbook for agents | [AGENTS.md](AGENTS.md) |
 
 ---
 
@@ -40,9 +42,11 @@ Version-agnostic: works with the latest **AstaPS** release and any compatible Gr
 
 ---
 
-## Quick Server Install (Termux)
+## Quick Install
 
-Run this in **Termux** (works on both Root and No-Root devices):
+### Android (Termux - Root and No-Root)
+
+Install **Termux** from [GitHub Releases](https://github.com/termux/termux-app/releases/latest) (do not use the deprecated Play Store build), then run:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/KhanhNguyen9872/genshin-android-local-server/main/install.sh | bash
@@ -57,7 +61,28 @@ cd genshin-android-local-server
 bash install.sh
 ```
 
-After `install.sh` finishes, follow either the **[Root Setup Guide](docs/ROOT.md)** or the **[No-Root Setup Guide](docs/NO_ROOT.md)** to configure the game client.
+After `install.sh` finishes, follow [docs/ROOT.md](docs/ROOT.md) or [docs/NO_ROOT.md](docs/NO_ROOT.md) to configure the game client.
+
+### Windows PC (64-bit PowerShell)
+
+```powershell
+git clone https://github.com/KhanhNguyen9872/genshin-android-local-server.git
+cd genshin-android-local-server
+powershell -ExecutionPolicy Bypass -File .\windows\install.ps1
+```
+
+Then follow [docs/WINDOWS.md](docs/WINDOWS.md) to set up a separate local game copy and `hk4e-patch-universal`.
+
+### Letting an AI Agent Set It Up For You
+
+Point any coding agent (Claude Code, Cursor, Antigravity, Codex) at this repository. It will follow [AGENTS.md](AGENTS.md) for preflight checks, strict isolation of official accounts, and step-by-step verification. For Android remote setup from a PC, enable SSH in Termux first:
+
+```bash
+pkg update -y && pkg install -y openssh
+passwd
+sshd
+whoami && ifconfig 2>/dev/null | grep -E "inet "
+```
 
 ### Custom Version / Offline Overrides
 
@@ -101,6 +126,8 @@ Running Grasscutter/AstaPS standalone on modern Android (Android 14-16) hits sev
 | `~/give-artifacts.sh [count] [uid]` | Dynamically discovers all standard 5-star 4-substat sets from installed resources and grants `count` Lv.0 pieces per slot plus EXP bottles |
 | `~/fix-statue.sh [uid]` | Removes quest `303` from `forcedFinishedQuests` in MongoDB to restore Statue of the Seven interactions |
 | `~/clean-trial-relics.sh [uid]` | Deletes inflated 2.5x Trial 5-star relics (`appendPropDepotId != 501`) left over from `/give all` |
+| `~/backup-genshin.sh [dir]` | Stops the server cleanly and archives `mongodb-data`, `config.json`, patches, and scripts |
+| `~/upgrade-genshin.sh` | Runs a cold backup, downloads the latest AstaPS + resources, recompiles patches, and restarts |
 
 ### Server Console
 
@@ -122,22 +149,24 @@ Detach without stopping the server: press `Ctrl+B`, then `D`.
 
 ## Documentation
 
-- [docs/ROOT.md](docs/ROOT.md) - Rooted device setup guide (KernelSU / Magisk + LSPosed + optional regional data reuse)
-- [docs/NO_ROOT.md](docs/NO_ROOT.md) - Non-rooted device setup guide (AntiSplit-M + LSPatch + sing-box Per-App VPN)
+- [AGENTS.md](AGENTS.md) - Automated setup, safety rules, and verification runbook for AI agents
+- [docs/ROOT.md](docs/ROOT.md) - Rooted Android setup guide (KernelSU / Magisk + LSPosed + optional regional data reuse)
+- [docs/NO_ROOT.md](docs/NO_ROOT.md) - Non-rooted Android setup guide (AntiSplit-M + LSPatch + sing-box Per-App VPN)
+- [docs/WINDOWS.md](docs/WINDOWS.md) - Windows PC portable setup guide (separate game copy + automatic Registry profile swap)
 - [docs/COMMANDS.md](docs/COMMANDS.md) - Verified AstaPS command reference (including the required `=` flag syntax for `/give`)
-- [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) - Common issues, backup/restore, and diagnostics
+- [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) - Common issues, SELinux recovery, backup/restore, and diagnostics
 
 ---
 
-## Backup and Restore
+## Backup, Restore, and Upgrading
 
-All save data is stored inside the Ubuntu proot MongoDB directory:
-
-```text
-/data/data/com.termux/files/usr/var/lib/proot-distro/installed-rootfs/ubuntu/root/mongodb-data
-```
-
-Always run `~/stop-genshin.sh` before copying or restoring `mongodb-data` to avoid WiredTiger journal corruption.
+- **Android backup:** run `~/backup-genshin.sh` (stops the server cleanly and saves archives under `~/backups/`).
+- **Android upgrade to a new game version:** run `~/upgrade-genshin.sh` (creates a cold backup, pulls the latest AstaPS + resources, recompiles `PacketPlayerStoreNotify` for the new opcode, and restarts), then update your Global APK to match.
+- **Windows backup:** run `C:\GenshinLocalServer\backup-server.ps1`.
+- **Manual restore (Android):** stop the server with `~/stop-genshin.sh`, then extract `mongodb-data.tar.gz` into `/root/` inside Ubuntu proot:
+  ```bash
+  proot-distro login ubuntu --bind "$HOME/backups/<backup-dir>:/backup" -- bash -c "rm -rf /root/mongodb-data && tar -xzf /backup/mongodb-data.tar.gz -C /root"
+  ```
 
 ---
 
@@ -146,6 +175,7 @@ Always run `~/stop-genshin.sh` before copying or restoring `mongodb-data` to avo
 - Server emulator: [MeChen618/AstaPS](https://github.com/MeChen618/AstaPS) (Grasscutter fork)
 - Game resources: [MeChen618/AstaPS-Resource](https://github.com/MeChen618/AstaPS-Resource)
 - Android proxy module: [Xuoos/AnimeGamesProxy](https://github.com/Xuoos/AnimeGamesProxy)
+- Windows client patch: [KitsukiDev/hk4e-patch-universal](https://github.com/KitsukiDev/hk4e-patch-universal)
 
 ---
 

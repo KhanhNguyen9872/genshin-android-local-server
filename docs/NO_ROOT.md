@@ -16,12 +16,12 @@ The entire server stack (**Termux + Ubuntu proot + MongoDB 7.0 + OpenJDK 21 + As
 
 - Android `arm64-v8a` (`aarch64`) device with 12 GB+ RAM recommended
 - Free storage: ~65 GB for game resources plus ~3 GB temporary space during APK patching
-- **Termux** (GitHub or F-Droid build; do not use the deprecated Play Store build)
-- **AntiSplit-M** (to merge `.xapk` / split APKs into a single `.apk`)
-- **LSPatch (JingMatrix fork)** (to embed AnimeGamesProxy into the APK)
-- **AnimeGamesProxy v4.6** APK ([releases](https://github.com/Xuoos/AnimeGamesProxy/releases/latest))
-- **sing-box for Android (SFA)** (or another `VpnService` client supporting per-app routing and port redirection)
-- **Genshin Impact Global** (`com.miHoYo.GenshinImpact`, `arm64-v8a`, matching your installed AstaPS/Grasscutter server version)
+- **Termux** ([GitHub Releases](https://github.com/termux/termux-app/releases/latest) or F-Droid; do **not** use the deprecated Play Store build)
+- **AntiSplit-M** ([GitHub Releases](https://github.com/AbdurazaaqMohammed/AntiSplit-M/releases/latest)) to merge `.xapk` / split APKs into a single `.apk`
+- **LSPatch (JingMatrix fork)** ([JingMatrix/LSPatch](https://github.com/JingMatrix/LSPatch)) to embed AnimeGamesProxy into the APK (required for Android 14-16; the original archived LSPatch does not support newer Android versions)
+- **AnimeGamesProxy** APK ([releases](https://github.com/Xuoos/AnimeGamesProxy/releases/latest))
+- **sing-box for Android (SFA)** ([GitHub Releases](https://github.com/SagerNet/sing-box/releases/latest)) for Per-App `VpnService` port `8088` redirection
+- **Genshin Impact Global** (`com.miHoYo.GenshinImpact`, `arm64-v8a`) matching the installed AstaPS server version (check the latest tag at [MeChen618/AstaPS/releases](https://github.com/MeChen618/AstaPS/releases/latest) and disable Play Store auto-updates)
 
 ---
 

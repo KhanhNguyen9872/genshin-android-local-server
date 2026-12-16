@@ -138,6 +138,12 @@ else
 fi
 
 log "Step 6/7: Building optional runtime patches (KCP inventory chunking + Statue quest 303 fix)..."
+rm -rf "$SERVER_DIR/patch_out"
+mkdir -p "$SERVER_DIR/patch_out"
+if [ "${FORCE_UPDATE:-0}" = "1" ]; then
+  rm -rf "$SERVER_DIR/cache"
+fi
+
 if javac -cp "$SERVER_DIR/grasscutter.jar" \
   -d "$SERVER_DIR/patch_out" \
   "$SCRIPT_DIR/patches/emu/grasscutter/server/packet/send/PacketPlayerStoreNotify.java" 2>/dev/null; then
@@ -167,7 +173,7 @@ else
   ok "Preserved existing $SERVER_DIR/config.json."
 fi
 
-for s in start-genshin.sh stop-genshin.sh status-genshin.sh give-artifacts.sh fix-statue.sh clean-trial-relics.sh; do
+for s in start-genshin.sh stop-genshin.sh status-genshin.sh give-artifacts.sh fix-statue.sh clean-trial-relics.sh backup-genshin.sh upgrade-genshin.sh; do
   cp "$SCRIPT_DIR/scripts/$s" "$HOME/$s"
   chmod 755 "$HOME/$s"
 done
