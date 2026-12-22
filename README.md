@@ -6,6 +6,14 @@ Version-agnostic: works with the latest **AstaPS** release and any compatible Gr
 
 ---
 
+## Screenshots
+
+| Local Server Connected (`127.0.0.1:8088`) | In-Game (`AstaPS 7.3.0`) |
+|---|---|
+| ![Server Status](docs/images/preview-server-status.jpg) | ![In-Game Screenshot](docs/images/preview-ingame.jpg) |
+
+---
+
 ## Choose Your Setup Guide
 
 | Platform / Method | Client Patching / Hooking | Isolation & Redirect | Guide |
